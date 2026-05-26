@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+langgraph
+langchain-google-genai
+langchain-core
+langsmith
+pymupdf
+pytesseract
+Pillow
+google-genai
+python-dotenv
+aiofiles
+httpx
+reportlab

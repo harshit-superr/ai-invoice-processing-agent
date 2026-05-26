@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.Python
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.local
+*.pem
+
+# SQLite + WAL/SHM
+*.db
+*.db-shm
+*.db-wal
+
+# Backend runtime artefacts
+backend/uploads/
+backend/.cache/
+
+# Node / Vite
+node_modules/
+dist/
+build/
+.vite/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+asa-case-study-*.pdf

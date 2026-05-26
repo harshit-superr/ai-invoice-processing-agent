@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+uploads/
+test-data/
+ap_agent.db
+ap_agent.db-shm
+ap_agent.db-wal
+.cache/
+*.log
+.DS_Store
+.git/
+.gitignore
