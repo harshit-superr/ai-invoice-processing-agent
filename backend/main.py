@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv()
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 import aiofiles
@@ -288,6 +288,39 @@ async def get_run(run_id: str):
 @app.get("/api/stats")
 async def get_stats():
     return get_run_stats()
+
+
+@app.post("/api/admin/reset")
+async def admin_reset(x_admin_token: str = Header(None, alias="X-Admin-Token")):
+    """Wipe run history + extraction cache and restore PO budgets to seed values.
+
+    Token-gated so only the demo operator can call it. Endpoint disappears
+    entirely if ADMIN_TOKEN env var isn't set, so production deploys stay safe.
+    """
+    expected = os.getenv("ADMIN_TOKEN")
+    if not expected:
+        raise HTTPException(status_code=404, detail="Not found.")
+    if x_admin_token != expected:
+        raise HTTPException(status_code=403, detail="Forbidden.")
+
+    from db.seed import POS
+    with db_context() as conn:
+        conn.execute("DELETE FROM invoice_runs")
+        conn.execute("DELETE FROM extraction_cache")
+        conn.execute("DELETE FROM purchase_orders")
+        conn.executemany(
+            """
+            INSERT INTO purchase_orders
+                (po_number, vendor_name, total_amount, paid_amount, currency, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            POS,
+        )
+    return {
+        "status": "ok",
+        "cleared": ["invoice_runs", "extraction_cache"],
+        "reseeded": f"purchase_orders ({len(POS)} rows)",
+    }
 
 
 @app.get("/api/config")
